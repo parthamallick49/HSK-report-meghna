@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文考试成绩在线验证结果查询</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #007bff;
+            --light-gray: #f5f5f5;
+            --medium-gray: #e0e0e0;
+            --dark-gray: #333;
+            --text-color: #555;
+            --border-color: #e9e9e9;
+            --shadow-color: rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #fff;
+            color: var(--text-color);
+            line-height: 1.6;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mobile-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            position: relative;
+        }
+
+        .content-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 6px;
+            overflow: hidden;
+        }
+
+        .scalable-content {
+            transform-origin: top center;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 12px;
+            color: black;
+            font-weight: 700;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 8px;
+            color: black;
+            margin-bottom: 7px;
+            font-weight: normal;
+            padding: 0px;
+        }
+
+
+
+
+        .section {
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+
+        .main-card {
+            border: 0.5px solid var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            padding: 8px;
+        }
+        
+        .section-header {
+            padding: 6px 15px;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--dark-gray);
+            background-color: white;
+        }
+        
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 2fr 0.3fr;
+            gap: 1px;
+            background-color: var(--border-color);
+        }
+
+        .details-grid-item {
+            padding: 4px 6px;
+            background-color: #fff;
+            font-size: 8px;
+        }
+
+        .details-grid-item.label {
+            text-align: right;
+            font-weight: 400;
+            color: black;
+            background-color: var(--light-gray);
+            display: block;
+            padding-left: 5px;
+        }
+
+        .details-grid-item.value {
+            text-align: left;
+            font-weight: 500;
+            color: var(--dark-gray);
+        }
+        
+        .details-grid-item.photo-cell {
+            grid-column: 3 / 4;
+            grid-row: 1 / 5;
+            justify-content: center;
+            align-items: flex-start;
+            background-color: #fff;
+            padding: 4px;
+            display: flex;
+        }
+
+        .details-grid-item.photo-cell img {
+            width: 50px;
+        }
+        
+        .section:nth-of-type(2) .details-grid {
+            grid-template-columns: 1.55fr 2fr;
+        }
+        
+        .section:nth-of-type(2) .details-grid-item.label {
+            display: block;
+            text-align: right;
+        }
+        
+        .section:nth-of-type(2) .details-grid-item.value {
+            display: block;
+            text-align: left;
+        }
+
+        .section:nth-of-type(2) .section-header {
+            padding-bottom: 10px;
+        }
+
+        /* Fix for score table sections - remove individual borders */
+        .section:nth-of-type(3),
+        .section:nth-of-type(4) {
+            border-top: 1px solid var(--border-color);
+            border-left: 1px solid var(--border-color);
+            border-bottom: 0px solid var(--border-color);
+            margin-bottom: 4px;
+        }
+
+        .section:nth-of-type(3) .section-header,
+        .section:nth-of-type(4) .section-header{
+            border: none;
+            margin-bottom: 0;
+        }
+        .section:nth-of-type(3) .score-table,
+        .section:nth-of-type(4) .score-table{
+            border-left: 1px white; 
+            border-right: 0px solid var(--border-color); 
+            margin-bottom: 0;
+            
+        }
+
+
+
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            /* border: 1px solid var(--border-color); */
+            margin-top: 0;
+        }
+
+        
+        .score-table th, .score-table td {
+            border: 1px solid var(--border-color);
+            text-align: center;
+            padding: 4px 2px;
+        }
+
+        .score-table th {
+            background-color: var(--light-gray);
+            font-weight: 500;
+            color: black;
+            white-space: nowrap;
+            padding-top: 3px;
+            padding-bottom: 3px;
+        }
+
+        /* Remove duplicate borders on edges */
+        .score-table td:first-child,
+        .score-table th:first-child {
+            border-left: none;   /* ⬅️ Changed */
+        }
+
+        .score-table td:last-child,
+        .score-table th:last-child {
+            border-right: none;  /* ⬅️ Changed */
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 7px;
+            color: black;
+            margin-top: 8px;
+            padding: 0 8px;
+            margin-bottom: 10px;
+        }
+
+        /* Mobile optimization */
+        @media (max-width: 600px) {
+            .scalable-content {
+                gap: 4px; 
+            }
+            
+            h1 {
+                font-size: 12px; 
+                margin: 0px;
+                padding: 0px;
+            }
+            
+            h2 {
+                font-size: 8px; 
+                margin: 0px;
+                padding: 0px;
+            }
+            
+            .section-header {
+                font-size: 5.5px; 
+                padding: 4px 6px; 
+            }
+            
+            .details-grid-item {
+                font-size: 6px; 
+                padding: 2px 4px; 
+            }
+            
+            .details-grid-item.photo-cell img {
+                width: 45px; 
+            }
+            
+            .score-table {
+                font-size: 7.5px; 
+            }
+            
+            .score-table th, .score-table td {
+                padding: 3px 1px;
+            }
+        }
+
+        /* For very small screens */
+        @media (max-width: 400px) {
+            .scalable-content {
+                gap: 4px; 
+            }
+            
+            h1 {
+                font-size: 12px; 
+                margin: 0px;
+                padding: 0px;
+            }
+            
+            h2 {
+                font-size: 8px; 
+                margin: 0px;
+                padding: 0px;
+            }
+            
+            .section-header {
+                font-size: 5.5px; 
+                padding: 4px 6px; 
+            }
+            
+            .details-grid-item {
+                font-size: 6px; 
+                padding: 2px 4px; 
+            }
+            
+            .details-grid-item.photo-cell img {
+                width: 45px; 
+            }
+            
+            .score-table {
+                font-size: 7px; 
+               /* remove border from the table itself */
+               /* border: none;  */
+            }
+            
+            .score-table td {
+                padding: 3px;
+                
+            }
+            
+            .footer {
+                font-size: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-wrapper">
+        <div class="content-container">
+            <div class="scalable-content">
+                <h1>中文考试成绩在线验证结果查询</h1>
+                <h2>汉考国际教育科技（北京）有限公司（CTI）</h2>
+                
+                <div class="main-card">
+                    <div class="section">
+                        <div class="section-header">Information of test taker</div>
+                        <div class="details-grid">
+                            <div class="details-grid-item photo-cell">
+                                <img src="img_meghna.JPG" alt="Test Taker Photo"> 
+                            </div>
+
+                            <div class="details-grid-item label">Name on Certificate</div>
+                            <div class="details-grid-item value">MEGHNA MOR</div>
+
+                            <div class="details-grid-item label">Chinese Name</div>
+                            <div class="details-grid-item value"> </div> 
+                            
+                            <div class="details-grid-item label">Nationality</div>
+                            <div class="details-grid-item value">印度</div> 
+                            
+                            <div class="details-grid-item label">Gender</div>
+                            <div class="details-grid-item value">女</div> 
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">考试信息</div>
+                        <div class="details-grid">
+                            <div class="details-grid-item label">考点名称</div>
+                            <div class="details-grid-item value">东莞市南方教育培训中心（网考）</div> 
+                            
+                            <div class="details-grid-item label">Ticket No.</div>
+                            <div class="details-grid-item value">H42507898450000005 H82507898450000005</div> 
+                            
+                            <div class="details-grid-item label">证书编号</div>
+                            <div class="details-grid-item value">H42510080796</div> 
+                            
+                            <div class="details-grid-item label">Test Type</div>
+                            <div class="details-grid-item value">HSK四级</div> 
+                            
+                            <div class="details-grid-item label">Test Time</div>
+                            <div class="details-grid-item value">17-Aug-2025</div> 
+                        </div>
+                    </div>
+
+                    <!-- Score table sections - no individual borders -->
+                    <div class="section">
+                        <div class="section-header">HSK四级 (17-Aug-2025)中文水平考试</div>
+                        <table class="score-table">
+                            <thead>
+                                <tr>
+                                    <th>听力</th> <th>阅读</th> <th>写作</th> <th>Total Score</th> <th>Status</th> 
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>74</td> <td>70</td> <td>67</td> <td>211</td> <td class="status pass">合格</td> 
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">HSKK (中级) (17-Aug-2025)中文水平考试</div>
+                        <table class="score-table">
+                            <thead>
+                                <tr>
+                                    <th>口试</th> <th>Total Score</th> <th>Status</th> 
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>61</td> <td>61</td> <td class="status fail">合格</td> 
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="footer">
+                        最终解释权归汉考国际所有
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to adjust the scale of content to fit screen
+        function adjustContentScale() {
+            const scalableContent = document.querySelector('.scalable-content');
+            const container = document.querySelector('.content-container');
+            
+            // Reset transform first
+            scalableContent.style.transform = 'scale(1)';
+            
+            // Get dimensions
+            const containerHeight = container.clientHeight;
+            const contentHeight = scalableContent.scrollHeight;
+            
+            // Calculate scale if content is too tall
+            if (contentHeight > containerHeight) {
+                const scale = containerHeight / contentHeight * 0.95; // 5% margin
+                scalableContent.style.transform = `scale(${scale})`;
+            }
+        }
+        
+        // Adjust on load and resize
+        window.addEventListener('load', adjustContentScale);
+        window.addEventListener('resize', adjustContentScale);
+        
+        // Also adjust after a short delay to ensure everything is rendered
+        setTimeout(adjustContentScale, 100);
+    </script>
+</body>
+</html>
